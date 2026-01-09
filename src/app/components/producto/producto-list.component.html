@@ -1,0 +1,131 @@
+<div class="container">
+  <h1>Gestión de Productos</h1>
+
+  <div class="actions">
+    <button (click)="abrirFormulario()" class="btn btn-primary">
+      Agregar Nuevo Producto
+    </button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="alert alert-info">
+    Cargando...
+  </div>
+
+  <!-- Formulario -->
+  <div *ngIf="showForm" class="form-container">
+    <div class="form-overlay" (click)="cerrarFormulario()"></div>
+    <div class="form-modal">
+      <h2>{{ editingId ? 'Editar' : 'Nuevo' }} Producto</h2>
+      <form (ngSubmit)="guardar()">
+        <div class="form-group">
+          <label for="tipo">Tipo de Producto:</label>
+          <select
+            id="tipo"
+            [(ngModel)]="nuevoProducto.idTipo"
+            name="idTipo"
+            class="form-control"
+            required
+          >
+            <option value="0" disabled>Selecciona un tipo</option>
+            <option *ngFor="let tipo of tiposProducto" [value]="tipo.id">
+              {{ tipo.tipo }}
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="descripcion">Descripción:</label>
+          <input
+            type="text"
+            id="descripcion"
+            [(ngModel)]="nuevoProducto.descripcion"
+            name="descripcion"
+            class="form-control"
+            placeholder="Ej: Laptop Dell 15 pulgadas"
+            required
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="valor">Valor de Venta:</label>
+            <input
+              type="number"
+              id="valor"
+              [(ngModel)]="nuevoProducto.valor"
+              name="valor"
+              class="form-control"
+              step="0.01"
+              min="0"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="costo">Costo:</label>
+            <input
+              type="number"
+              id="costo"
+              [(ngModel)]="nuevoProducto.costo"
+              name="costo"
+              class="form-control"
+              step="0.01"
+              min="0"
+              required
+            />
+          </div>
+        </div>
+        <div class="form-buttons">
+          <button type="submit" class="btn btn-success" [disabled]="loading">
+            {{ loading ? 'Guardando...' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabla de Productos -->
+  <div *ngIf="!loading && productos.length > 0" class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tipo</th>
+          <th>Descripción</th>
+          <th>Valor</th>
+          <th>Costo</th>
+          <th>Ganancia</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let producto of productos">
+          <td>{{ producto.id }}</td>
+          <td>{{ obtenerNombreTipo(producto.idTipo) }}</td>
+          <td>{{ producto.descripcion }}</td>
+          <td class="currency">{{ producto.valor | currency }}</td>
+          <td class="currency">{{ producto.costo | currency }}</td>
+          <td [ngClass]="{ 'currency': true, 'profit': calcularGanancia(producto.valor, producto.costo) > 0 }">
+            {{ calcularGanancia(producto.valor, producto.costo) | currency }}
+          </td>
+          <td class="actions-cell">
+            <button (click)="abrirFormulario(producto)" class="btn btn-sm btn-warning">
+              Editar
+            </button>
+            <button (click)="eliminar(producto.id)" class="btn btn-sm btn-danger">
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && productos.length === 0" class="alert alert-warning">
+    No hay productos registrados
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<div class="container">
+  <h1>Gestión de Tipos de Productos</h1>
+
+  <div class="actions">
+    <button (click)="abrirFormulario()" class="btn btn-primary">
+      Agregar Nuevo Tipo
+    </button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="alert alert-info">
+    Cargando...
+  </div>
+
+  <!-- Formulario -->
+  <div *ngIf="showForm" class="form-container">
+    <div class="form-overlay" (click)="cerrarFormulario()"></div>
+    <div class="form-modal">
+      <h2>{{ editingId ? 'Editar' : 'Nuevo' }} Tipo de Producto</h2>
+      <form (ngSubmit)="guardar()">
+        <div class="form-group">
+          <label for="tipo">Nombre del Tipo:</label>
+          <input
+            type="text"
+            id="tipo"
+            [(ngModel)]="nuevoTipo.tipo"
+            name="tipo"
+            class="form-control"
+            placeholder="Ej: Electrónico"
+            required
+          />
+        </div>
+        <div class="form-buttons">
+          <button type="submit" class="btn btn-success" [disabled]="loading">
+            {{ loading ? 'Guardando...' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabla de Tipos -->
+  <div *ngIf="!loading && tiposProducto.length > 0" class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tipo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tipo of tiposProducto">
+          <td>{{ tipo.id }}</td>
+          <td>{{ tipo.tipo }}</td>
+          <td class="actions-cell">
+            <button (click)="abrirFormulario(tipo)" class="btn btn-sm btn-warning">
+              Editar
+            </button>
+            <button (click)="eliminar(tipo.id)" class="btn btn-sm btn-danger">
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && tiposProducto.length === 0" class="alert alert-warning">
+    No hay tipos de productos registrados
+  </div>
+</div>
